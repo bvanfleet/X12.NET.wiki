@@ -2,7 +2,7 @@
 
 [Home](https://github.com/bvanfleet/X12Parser/wiki)
 
-[Testimonials](https://github.com/bvanfleet/wiki/Testimonials)
+[Testimonials](https://github.com/bvanfleet/X12Parser/wiki/Testimonials)
 
 ## Sql Server:
 
