@@ -10,6 +10,7 @@
 
 ## Usage
 
+* [X12 Interchange Model](https://github.com/bvanfleet/X12Parser/wiki/X12-Interchange-Model)
 * [837 Claim Parser Usage](https://github.com/bvanfleet/X12Parser/wiki/837-Claim-Parser-Usage)
 * [Unbundling An X12 File By Loop ID](https://github.com/bvanfleet/X12Parser/wiki/Unbundling-An-X12-File-By-Loop-ID)
 
