@@ -4,11 +4,14 @@
 
 [About the X12 Parser](https://github.com/bvanfleet/X12Parser/wiki/About-The-X12-Parser)
 
+[Documentation](https://github.com/bvanfleet/X12Parser/wiki/Documentation)
+
 [Testimonials](https://github.com/bvanfleet/X12Parser/wiki/Testimonials)
 
 ## Usage
 
 * [837 Claim Parser Usage](https://github.com/bvanfleet/X12Parser/wiki/837-Claim-Parser-Usage)
+* [Unbundling An X12 File By Loop ID](https://github.com/bvanfleet/X12Parser/wiki/Unbundling-An-X12-File-By-Loop-ID)
 
 ## Sql Server:
 
