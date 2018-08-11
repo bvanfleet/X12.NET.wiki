@@ -2,7 +2,13 @@
 
 [Home](https://github.com/bvanfleet/X12Parser/wiki)
 
+[About the X12 Parser](https://github.com/bvanfleet/X12Parser/wiki/About-The-X12-Parser)
+
 [Testimonials](https://github.com/bvanfleet/X12Parser/wiki/Testimonials)
+
+## Usage
+
+* [837 Claim Parser Usage](https://github.com/bvanfleet/X12Parser/wiki/837-Claim-Parser-Usage)
 
 ## Sql Server:
 
