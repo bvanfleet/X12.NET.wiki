@@ -27,7 +27,7 @@ See [Parsing an 837 Transaction](https://github.com/bvanfleet/X12Parser/wiki/Par
 * Added SQL Server Database integration with the ImportX12 console app and SqlTransactionRepository class.
 * Added all 4010 specifications to Release 2.3.4.
 * Added ClaimParser application specific for 837 healthcare claim parsing to Release 2.2.4.
-* Adds the ability to unbundle an X12 file by a LoopID so that they can be processed individually. See Unbundling an X12 file by Loop ID for an example.
+* Adds the ability to unbundle an X12 file by a LoopID so that they can be processed individually. See [Unbundling an X12 file by Loop ID](https://github.com/bvanfleet/X12Parser/wiki/Unbundling-An-X12-File-By-Loop-ID) for an example.
 * Adds ISpecificationFinder which allows the user to inject custom specifications. Derive the provided implementation SpecificationFinder to override only specific transactions. See Injecting your own X12 Specification
 * Unobtrusive X12 manipulation with the Interchange object. Examples of modifying an X12 document can be found in X12 Interchange Model.
 * Transformation to HTML to view X12 as X12 with translations as tool-tips in the example output below. See the last code sample in Parsing an 837 Transaction.

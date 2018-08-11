@@ -1,41 +1,34 @@
-<div class="wikidoc">
-<h2>Unbundling an X12 file by Loop ID</h2>
-<p>The X12 format was designed to eliminate redundant information in an effort to make the transmission as small as possible. This was historically necessary when transmissions were very expensive and carriers charged for every byte transmitted.<br>
-<br>
-Though this format is best for transmission it means that the information that you need for one unit of work, such as a claim, shares segments with other units.<br>
-<br>
-When receiving a file your system can handle the entire file as a batch by processing it and laying it out into a database with the shared segments normalized into tables. However, this can take hours on a large file and it might be useful for you to unbundle
- the file so that each discrete unit can be operated on separately. This could be helpful for the following reasons:</p>
-<ol>
-<li>You will be making modifications on the unit and need to maintain version history on each one individually. &nbsp;You want to do this by storing the raw EDI and want to use a plain-text diff tool to show changes.
-</li><li>You have large files that you want to unbundle quickly, and use multiple processors to operate on each unit simultaneously to increase scalability.
-</li><li>You do not want an error in one unit to cause a reject of the entire file. You want to separate the units first and create acknowledgements at the unit level to return to the sender.
-</li><li>You want to store each unit of work in the file system and make each a separate file that retains all of it's parent loops.
-</li></ol>
-<p><br>
-The <a href="http://x12parser.codeplex.com/releases/view/64085">X12 Parser 2.1</a> will allow you to do this at any loop by specifying the LoopId. For example, the LoopId for a claim is
-<strong>&quot;2300&quot;</strong> and the code for unbundling an 837 would look like the following:<br>
-<br>
-</p>
-<div style="color:black; background-color:white">
-<pre>  X12Parser parser = <span style="color:blue">new</span> X12Parser();
-  Interchange interchange = parser.Parse(<span style="color:blue">new</span> FileStream(<span style="color:#a31515">&quot;C:\\Temp\\5010_Example1,2, And 3 Combined.txt&quot;</span>, FileMode.Open, FileAccess.Read));
+The X12 format was designed to eliminate redundant information in an effort to make the transmission as small as possible. This was historically necessary when transmissions were very expensive and carriers charged for every byte transmitted.
 
-  <span style="color:blue">var</span> list = parser.UnbundleByLoop(interchange, <span style="color:#a31515">&quot;2300&quot;</span>);
-  <span style="color:blue">foreach</span> (<span style="color:blue">var</span> item <span style="color:blue">in</span> list)
-  {
-      Trace.WriteLine(<span style="color:#a31515">&quot;...&quot;</span>);
-      Trace.WriteLine(item.SerializeToX12(<span style="color:blue">true</span>));
-  }
-</pre>
-</div>
-<p><br>
-The method <em>UnbundleByLoop</em> will return a <em>List&lt;Interchange&gt;</em> which you can serialize back to X12. The true arguments adds the whitespace so that you can see the hierarchical structure more clearly. Use false if you want it back to the condensed
- X12 format.<br>
-<br>
-An X12 file that looks like this:</p>
-<div style="color:black; background-color:white; overflow:auto; height:300px; width:800px; border:1px solid gray">
-<pre>ISA*00*          *01*SECRET    *ZZ*SUBMITTERS.ID  *ZZ*RECEIVERS.ID   *030101*1253*^*00501*000000905*1*T*:~
+Though this format is best for transmission it means that the information that you need for one unit of work, such as a claim, shares segments with other units.
+
+When receiving a file your system can handle the entire file as a batch by processing it and laying it out into a database with the shared segments normalized into tables. However, this can take hours on a large file and it might be useful for you to unbundle the file so that each discrete unit can be operated on separately. This could be helpful for the following reasons:
+
+* You will be making modifications on the unit and need to maintain version history on each one individually.  You want to do this by storing the raw EDI and want to use a plain-text diff tool to show changes.
+* You have large files that you want to unbundle quickly, and use multiple processors to operate on each unit simultaneously to increase scalability.
+* You do not want an error in one unit to cause a reject of the entire file. You want to separate the units first and create acknowledgements at the unit level to return to the sender.
+* You want to store each unit of work in the file system and make each a separate file that retains all of it's parent loops.
+
+The X12 Parser 2.1 will allow you to do this at any loop by specifying the LoopId. For example, the LoopId for a claim is "2300" and the code for unbundling an 837 would look like the following:
+
+```csharp
+X12Parser parser = new X12Parser();
+Interchange interchange = parser.Parse(new FileStream("C:\\Temp\\5010_Example1,2, And 3 Combined.txt", FileMode.Open, FileAccess.Read));
+
+var list = parser.UnbundleByLoop(interchange, "2300");
+foreach (var item in list)
+{
+  Trace.WriteLine("...");
+  Trace.WriteLine(item.SerializeToX12(true));
+}
+```
+
+The method UnbundleByLoop will return a List<Interchange> which you can serialize back to X12. The true arguments adds the whitespace so that you can see the hierarchical structure more clearly. Use false if you want it back to the condensed X12 format.
+
+An X12 file that looks like this:
+
+```x12
+ISA*00*          *01*SECRET    *ZZ*SUBMITTERS.ID  *ZZ*RECEIVERS.ID   *030101*1253*^*00501*000000905*1*T*:~
   GS*HC*SENDER CODE*RECEIVER CODE*19991231*0802*1*X*005010X222~
     ST*837*0021*005010X222~
       BHT*0019*00*244579*20061015*1023*CH~
@@ -169,15 +162,15 @@ An X12 file that looks like this:</p>
     SE*41*0022~
   GE*2*1~
 IEA*1*000000905~
-</pre>
-</div>
-<p><br>
-Will unbundle it into three individual Interchange objects that can serialized back into X12 that looks the next three blocks.<br>
-Note that not only have the claim loops been separated in a way where their header information is retained, but the SE transaction trailer segment and GE function group segment has been updated to correctly reflect the number of segments in the transaction
- and the number of transactions in the function group so the resulting x12 is still valid.</p>
-<h2>Claim # 17312345600006351:</h2>
-<div style="color:black; background-color:white; overflow:auto; height:300px; width:800px; border:1px solid gray">
-<pre>ISA*00*          *01*SECRET    *ZZ*SUBMITTERS.ID  *ZZ*RECEIVERS.ID   *030101*1253*^*00501*000000905*1*T*:~
+```
+
+Will unbundle it into three individual Interchange objects that can serialized back into X12 that looks the next three blocks.
+Note that not only have the claim loops been separated in a way where their header information is retained, but the SE transaction trailer segment and GE function group segment has been updated to correctly reflect the number of segments in the transaction and the number of transactions in the function group so the resulting x12 is still valid.
+
+#Claim \#17312345600006351
+
+```x12
+ISA*00*          *01*SECRET    *ZZ*SUBMITTERS.ID  *ZZ*RECEIVERS.ID   *030101*1253*^*00501*000000905*1*T*:~
   GS*HC*SENDER CODE*RECEIVER CODE*19991231*0802*1*X*005010X222~
     ST*837*0021*005010X222~
       BHT*0019*00*244579*20061015*1023*CH~
@@ -223,11 +216,10 @@ Note that not only have the claim loops been separated in a way where their head
     SE*42*0021~
   GE*1*1~
 IEA*1*000000905~
-</pre>
-</div>
-<p>&nbsp;</p>
-<div style="color:black; background-color:white; overflow:auto; height:300px; width:800px; border:1px solid gray">
-<pre>ISA*00*          *01*SECRET    *ZZ*SUBMITTERS.ID  *ZZ*RECEIVERS.ID   *030101*1253*^*00501*000000905*1*T*:~
+```
+
+```x12
+ISA*00*          *01*SECRET    *ZZ*SUBMITTERS.ID  *ZZ*RECEIVERS.ID   *030101*1253*^*00501*000000905*1*T*:~
   GS*HC*SENDER CODE*RECEIVER CODE*19991231*0802*1*X*005010X222~
     ST*837*0021*005010X222~
       BHT*0019*00*244579*20061015*1023*CH~
@@ -284,11 +276,12 @@ IEA*1*000000905~
     SE*53*0021~
   GE*1*1~
 IEA*1*000000905~
-</pre>
-</div>
-<h2>Claim #17312345600006351</h2>
-<div style="color:black; background-color:white; overflow:auto; height:300px; width:800px; border:1px solid gray">
-<pre>ISA*00*          *01*SECRET    *ZZ*SUBMITTERS.ID  *ZZ*RECEIVERS.ID   *030101*1253*^*00501*000000905*1*T*:~
+```
+ 
+# Claim \#17312345600006351
+
+```x12
+ISA*00*          *01*SECRET    *ZZ*SUBMITTERS.ID  *ZZ*RECEIVERS.ID   *030101*1253*^*00501*000000905*1*T*:~
   GS*HC*SENDER CODE*RECEIVER CODE*19991231*0802*1*X*005010X222~
     ST*837*0022*005010X222~
       BHT*0019*00*0123*20061015*1023*RP~
@@ -333,9 +326,4 @@ IEA*1*000000905~
     SE*41*0022~
   GE*1*1~
 IEA*1*000000905~
-</pre>
-</div>
-<p><br>
-<br>
-</p>
-</div><div class="ClearBoth"></div>
+```
